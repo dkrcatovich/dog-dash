@@ -165,6 +165,10 @@
   let speed, distance, treats, bonus, obstacles, prizes, particles, nextSpawn, scroll, overAt, popups, nextMilestone;
   // Finishing a level: `won` is set when the dog reaches home; `winT` times the settle-in animation.
   let won = false, winT = 0, winFrom = null;
+  // Power-up meter (PROTOTYPE): grabbing a prize marked `powerup: true` pauses the run briefly
+  // while a gauge in the top left swings its red needle from straight down to just past horizontal.
+  let powerup = null;                       // { t: seconds since it started } while showing
+  const PU_PAUSE = 1.4, PU_LINGER = 1.2;     // pause length, then how long the meter stays as play resumes
   // Runner levels ("stages") played one after another: the house, then the kitchen, ...
   // The score carries from one to the next in `runTotal`.
   let stageIdx = 0, runTotal = 0;
@@ -193,6 +197,7 @@
     newBest = false;
     won = false;
     winT = 0;
+    powerup = null;
     winFrom = null;
     dog.x = DOG_START_X;   // the finish animation walks her into her spot, so put her back
     dog.y = GROUND - dog.h;
@@ -305,7 +310,14 @@
   // Held keys and finger/mouse position, for levels where the dog walks left and right.
   const input = { left: false, right: false, pointerX: null };
 
-  function start() { state = STATE.PLAY; reset(); announceStage(); }
+  function start() {
+    state = STATE.PLAY; reset(); announceStage();
+    // PROTOTYPE testing aid: #ham in the address drops a power-up prize in front of the dog right away.
+    if (/ham/.test(location.hash)) {
+      const pu = CFG.prizes.find((p) => p.powerup);
+      if (pu) prizes.push({ kind: pu.kind, x: W * 0.6, y: GROUND - 60, bob: 0, got: false });
+    }
+  }
   function announceStage() {
     if (STAGES.length > 1) popups.push({ x: W / 2, y: 110, text: `Level ${stageIdx + 1}: ${STAGE().name}${lap() ? ' (faster!)' : ''}`, life: 2, big: true });
   }
@@ -492,6 +504,13 @@
       return;
     }
 
+    // Power-up pause: everything stands still while the meter swings up.
+    if (powerup) {
+      powerup.t += dt;
+      if (powerup.t < PU_PAUSE) { updateParticles(dt); return; }
+      if (powerup.t > PU_PAUSE + PU_LINGER) powerup = null;
+    }
+
     speed = Math.min(MODES[mode].max * lapSpeed(), speed + MODES[mode].ramp * dt);
     const dx = speed * dt;
     distance += dx;
@@ -535,7 +554,8 @@
         bonus += g.points;
         sfx.treat();
         sparkle(b.x, b.y, g.sparkle || '#ffd34d');
-        popups.push({ x: b.x, y: b.y - 14, text: g.label ? `${g.label} +${g.points}` : `+${g.points}`, life: 0.9 });
+        popups.push({ x: b.x, y: b.y - 14, text: g.label ? `${g.label} +${g.points}` : `+${g.points}`, life: 0.9 + (g.powerup ? PU_PAUSE : 0) });
+        if (g.powerup) { powerup = { t: 0 }; dog.holding = false; beep(330, 0.5, 'triangle', 0.06, 990); }
       }
     }
 
@@ -875,6 +895,46 @@
     text(`${Math.max(0, Math.ceil((FINISH() - distance) / 10))} yd to go`, (x0 + x1) / 2, y + 16, 11, '#7a5a6a', 'center', 700);
   }
 
+  // The power-up gauge: a round dial under the score with a red needle. It starts pointing
+  // straight down and swings up (counterclockwise) to 10 degrees above horizontal.
+  function drawPowerMeter() {
+    const t = powerup.t;
+    const fadeIn = Math.min(1, t / 0.2);
+    const fadeOut = t > PU_PAUSE ? Math.max(0, 1 - (t - PU_PAUSE) / PU_LINGER) : 1;
+    const swing = Math.min(1, Math.max(0, (t - 0.15) / (PU_PAUSE - 0.4)));
+    const ease = 1 - Math.pow(1 - swing, 3);                       // fast start, gentle finish
+    const overshoot = Math.sin(Math.min(1, swing) * Math.PI) * 0.06; // a little wobble on the way
+    const from = Math.PI / 2, to = -10 * Math.PI / 180;            // canvas angles: +90 deg = down
+    const ang = from + (to - from) * ease - overshoot;
+    const cx = 56, cy = 104, r = 32;
+    ctx.save();
+    ctx.globalAlpha = fadeIn * fadeOut;
+    // dial face
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.harnessDark; ctx.lineWidth = 3; ctx.stroke();
+    // colored band from "down" (empty) round to past horizontal (full)
+    const bands = [['#9fd36b', Math.PI / 2, Math.PI / 6], ['#f2d14b', Math.PI / 6, -Math.PI / 12], ['#e0604f', -Math.PI / 12, -Math.PI / 5]];
+    for (const [col, a0, a1] of bands) {
+      ctx.strokeStyle = col; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 4, a0, a1, true); ctx.stroke();
+    }
+    // tick marks
+    ctx.strokeStyle = '#3a2a35'; ctx.lineWidth = 1.5;
+    for (let k = 0; k <= 6; k++) {
+      const a = from + (to - from) * (k / 6);
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 10), cy + Math.sin(a) * (r - 10)); ctx.lineTo(cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14)); ctx.stroke();
+    }
+    // red needle
+    ctx.strokeStyle = '#d6202a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - Math.cos(ang) * 6, cy - Math.sin(ang) * 6); ctx.lineTo(cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6)); ctx.stroke();
+    ctx.fillStyle = '#3a2a35';
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+    // label
+    text('POWER UP!', cx, cy + r + 14, 12, C.harnessDark, 'center', 800);
+    ctx.restore();
+  }
+
   function panel(cx, cy, w, h) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
     rr(cx - w / 2, cy - h / 2, w, h, 18); ctx.fill();
@@ -994,6 +1054,7 @@
     ctx.globalAlpha = 1;
 
     if (state === STATE.PLAY) drawHUD();
+    if (state === STATE.PLAY && powerup) drawPowerMeter();
     if (state === STATE.TITLE) drawTitle();
     if (state === STATE.OVER) drawOver();
     drawMute();
@@ -1014,5 +1075,5 @@
   requestAnimationFrame(frame);
 
   // Handy for testing in the browser console.
-  window.__game = { get state() { return state; }, get score() { return score(); }, get speed() { return speed; }, get distance() { return distance; }, dog, get obstacles() { return obstacles; }, get prizes() { return prizes; }, get audioState() { return audio ? audio.state : "none"; }, get muted() { return muted; }, get mode() { return mode; }, get level() { return LEVEL().id; }, setLevel, input, get levelDebug() { return isRunner() ? null : levelGame().debug; }, get won() { return won; }, get stage() { return stageIdx + 1; }, skipTo(yd) { distance = yd * 10; nextMilestone = Math.ceil(yd / 250) * 250 || 250; obstacles = []; } };
+  window.__game = { get state() { return state; }, get score() { return score(); }, get speed() { return speed; }, get distance() { return distance; }, dog, get obstacles() { return obstacles; }, get prizes() { return prizes; }, get audioState() { return audio ? audio.state : "none"; }, get muted() { return muted; }, get mode() { return mode; }, get level() { return LEVEL().id; }, setLevel, input, get levelDebug() { return isRunner() ? null : levelGame().debug; }, get won() { return won; }, get powerup() { return powerup; }, get stage() { return stageIdx + 1; }, skipTo(yd) { distance = yd * 10; nextMilestone = Math.ceil(yd / 250) * 250 || 250; obstacles = []; } };
 })();

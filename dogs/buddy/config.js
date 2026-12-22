@@ -57,7 +57,7 @@ window.GAME_CONFIG = {
     { kind: 'soap', points: 15, weight: 20, label: 'Soap!', sparkle: '#bfe6ff' },
     { kind: 'phone', points: 20, weight: 15, label: 'Phone!', sparkle: '#8fc4ff' },
     { kind: 'wallet', points: 20, weight: 14, label: 'Wallet!', sparkle: '#e8c547' },
-    { kind: 'ham', points: 100, weight: 4, size: 1.25, label: 'A WHOLE HAM!', sparkle: '#ffb347' },
+    { kind: 'ham', points: 100, weight: 4, size: 1.25, label: 'A WHOLE HAM!', sparkle: '#ffb347', powerup: true },   // PROTOTYPE: pauses and shows the power-up meter
   ],
 
   // Obstacles to jump. `kind` must match engine/obstacles.js. `fromYards` = first appears after this distance.
