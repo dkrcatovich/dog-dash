@@ -315,7 +315,7 @@
     // PROTOTYPE testing aid: #ham in the address drops a power-up prize in front of the dog right away.
     if (/ham/.test(location.hash)) {
       const pu = CFG.prizes.find((p) => p.powerup);
-      if (pu) prizes.push({ kind: pu.kind, x: W * 0.6, y: GROUND - 60, bob: 0, got: false });
+      if (pu) prizes.push({ kind: pu.kind, x: W * 0.6, y: GROUND - 34, bob: 0, got: false });   // low enough to run into
     }
   }
   function announceStage() {
