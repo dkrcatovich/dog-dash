@@ -1,0 +1,15 @@
+{
+  "name": "Buddy Dash",
+  "short_name": "Buddy Dash",
+  "description": "Help Buddy dash through the house to his favorite spot.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2b2233",
+  "theme_color": "#cfe0f6",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

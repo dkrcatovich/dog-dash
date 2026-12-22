@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Buddy Dash</title>
+  <meta name="description" content="Help Buddy dash through the house to his favorite spot.">
+  <meta name="theme-color" content="#cfe0f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Buddy Dash">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../engine/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Buddy Dash game"></canvas>
+  <!-- This dog's settings, then the shared engine -->
+  <script src="config.js"></script>
+  <script src="../../engine/dog-sprite.js"></script>
+  <script src="../../engine/prizes.js"></script>
+  <script src="../../engine/obstacles.js"></script>
+  <script src="../../engine/homes.js"></script>
+  <script src="../../engine/scenes.js"></script>
+  <script src="../../engine/game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }));
+      // When a new version of the game takes over, reload once so you see it right away.
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; location.reload(); }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+dist/
+
+# Original dog photos: kept on this Mac only, never pushed
+dogs/*/assets/photos/
