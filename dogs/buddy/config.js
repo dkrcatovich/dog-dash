@@ -15,7 +15,7 @@ window.GAME_CONFIG = {
   // Level 1 (the house) ends here: after finishYards the dog reaches home, their favorite spot.
   // home must match a drawing in engine/homes.js.
   home: 'crate',
-  finishYards: 500,   // TESTING: short so it's quick to try; set back to 5000 when done
+  finishYards: 5000,
 
   // Colours for buttons, highlights and the dog bed.
   theme: { accent: '#2f7de1', accentDark: '#1d5bb0', soft: '#cfe0f6', softDark: '#a9c4ea' },

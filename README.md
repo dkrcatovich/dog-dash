@@ -45,7 +45,7 @@ dogs/
 
 Optional text overrides in `config.js`: `cheers` (the lines shown every 250 yards) and `overTitle` (the game over headline). Leave them out to use the engine's defaults.
 
-Each level ends after `finishYards` (5000; set low while testing) when the dog reaches `home`, their favorite spot, drawn in `engine/homes.js` (`napBed` for Hazel, `crate` for Buddy). Reaching it adds a finish bonus (`finishBonus`, default 250); `winTitle` sets the headline.
+Each level ends after `finishYards` (5000) when the dog reaches `home`, their favorite spot, drawn in `engine/homes.js` (`napBed` for Hazel, `crate` for Buddy). Reaching it adds a finish bonus (`finishBonus`, default 250); `winTitle` sets the headline.
 
 The dash is a run of levels played in order, looping back to level 1 (numbered on: 8, 9, ...) about 20% faster each lap (`lapSpeedup` in config) (default: Level 1 The House, Level 2 The Kitchen, Level 3 The Sidewalk, Level 4 The Park, Level 5 The Backyard, Level 6 The Beach, Level 7 The Snowy Sidewalk, in `DEFAULT_STAGES` in `engine/game.js`; a dog's config can replace it with `stages`). Each level has a `scene` (backgrounds in `engine/scenes.js`) and its own `obstacles`; the score carries from level to level. To jump straight to a level while testing, add `#level2` to the address.
 

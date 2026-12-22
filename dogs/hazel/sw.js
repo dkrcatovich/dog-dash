@@ -1,6 +1,6 @@
 // Offline support: cache the game files so it works without a connection once installed.
 // Bump VERSION whenever you change a game file so players get the update.
-const VERSION = 'hazel-v28';
+const VERSION = 'hazel-v29';
 const FILES = [
   './',
   'index.html',

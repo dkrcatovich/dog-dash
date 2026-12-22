@@ -10,7 +10,7 @@ window.GAME_CONFIG = {
   // Level 1 (the house) ends here: after finishYards the dog reaches home, their favorite spot.
   // home must match a drawing in engine/homes.js.
   home: 'napBed',
-  finishYards: 500,   // TESTING: short so it's quick to try; set back to 5000 when done
+  finishYards: 5000,
   winTitle: 'Nap time!',          // headline when she reaches her bed
 
   // Colours for buttons, highlights and the pink nap bed.
