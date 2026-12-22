@@ -25,6 +25,7 @@ engine/               the shared game, used by every dog
   obstacles.js          library of obstacles for every level (house, kitchen, sidewalk, park, backyard, beach, snow)
   scenes.js             backgrounds for later runner levels (kitchen, suburb, park, backyard, beach, snowySidewalk)
   homes.js              each dog's favorite spot at the end of a level
+  leaderboard.js        optional sign-in and global top-10 boards (Firebase), plus vendor/firebase
   style.css
 dogs/
   hazel/                Hazel: scruffy tan terrier, pink harness
@@ -49,6 +50,10 @@ Each level ends after `finishYards` (5000; set low while testing) when the dog r
 The dash is a run of levels played in order, looping back to level 1 (numbered on: 8, 9, ...) about 20% faster each lap (`lapSpeedup` in config) (default: Level 1 The House, Level 2 The Kitchen, Level 3 The Sidewalk, Level 4 The Park, Level 5 The Backyard, Level 6 The Beach, Level 7 The Snowy Sidewalk, in `DEFAULT_STAGES` in `engine/game.js`; a dog's config can replace it with `stages`). Each level has a `scene` (backgrounds in `engine/scenes.js`) and its own `obstacles`; the score carries from level to level. To jump straight to a level while testing, add `#level2` to the address.
 
 New prize or obstacle drawings go in `engine/prizes.js` / `engine/obstacles.js`, and then any dog can use them.
+
+## Leaderboard
+
+Anyone can play. Signing in (Google or an emailed link) with an email on the shared `approved` list in DK's Firebase project lets a player see the global top 10 for each dog and speed (the "Top 10" button) and, after a run that makes the top 10, enter up to three letters. Scores live in Firestore at `dogDash/{dog}-{speed}/scores`. `firestore.rules` here is the complete rules file for all of DK's games (Firebase console > Firestore > Rules: paste the whole file and Publish).
 
 ## Controls
 

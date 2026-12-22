@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// Firestore security rules for ALL of DK's games (one Firebase project, one rules file).
+// Paste this whole file into Firebase console > Firestore Database > Rules, then Publish.
+// It replaces what's there, so keep every game's section in this one file.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+
+    // Approved = the email is in the `approved` collection (doc ID = lowercase email),
+    // which DK edits in the Firebase console.
+    function approved() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/approved/$(myEmail()));
+    }
+
+    // ---------- Card Table and other single-player games ----------
+    // One record per player, holding stats for each game (apps.cardTable, ...).
+    match /players/{uid} {
+      allow read: if approved() && request.auth.uid == uid;
+      allow write: if approved() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'apps', 'updated']);
+    }
+
+    // The approved list is managed by DK in the Firebase console only.
+    match /approved/{email} {
+      allow read, write: if false;
+    }
+
+    // ---------- Hoop Tally: shared basketball teams ----------
+    // A team has coaches (emails) and an access level for each in `roles`:
+    //   admin: edit roster and coach list, log stats, delete games
+    //   scorer: log stats, start games      viewer: read only
+    // Only approved emails can create a team. The creator (owner) is always an admin,
+    // can't be removed, and is the only one who can delete the team.
+    function isMember(team) { return signedIn() && myEmail() in team.coaches; }
+    function level(team) { return team.get('roles', {}).get(myEmail(), ''); }
+    function isOwner(team) { return signedIn() && request.auth.uid == team.owner; }
+    function isAdmin(team) { return isOwner(team) || (isMember(team) && level(team) == 'admin'); }
+    function canScore(team) { return isAdmin(team) || (isMember(team) && level(team) == 'scorer'); }
+    function teamDoc(teamId) { return get(/databases/$(database)/documents/hoopTeams/$(teamId)).data; }
+    function validTeam(t) {
+      return t.coaches is list && t.coaches.size() <= 30
+        && t.roles is map && t.roles.keys().hasAll(t.coaches) && t.coaches.hasAll(t.roles.keys())
+        && t.ownerEmail in t.coaches && t.roles[t.ownerEmail] == 'admin';
+    }
+
+    match /hoopTeams/{teamId} {
+      allow read: if isMember(resource.data);
+      allow create: if approved()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.ownerEmail == myEmail()
+        && validTeam(request.resource.data);
+      allow update: if isAdmin(resource.data)
+        && request.resource.data.owner == resource.data.owner
+        && (request.resource.data.ownerEmail == resource.data.get('ownerEmail', request.resource.data.ownerEmail))
+        && validTeam(request.resource.data);
+      allow delete: if isOwner(resource.data);
+
+      match /games/{gameId} {
+        allow read: if isMember(teamDoc(teamId));
+        allow create, update: if canScore(teamDoc(teamId));
+        allow delete: if isAdmin(teamDoc(teamId));
+        match /events/{eventId} {
+          allow read: if isMember(teamDoc(teamId));
+          allow write: if canScore(teamDoc(teamId));
+        }
+      }
+    }
+
+    // ---------- Dog Dash: global top-10 leaderboards ----------
+    // One board per dog per speed: dogDash/{board}/scores/{id}, board like "hazel-beginner".
+    // Approved players can read the boards and add their own score (with up to 3 letters).
+    // Nobody can edit or delete a score from the game; DK can remove one in the console.
+    match /dogDash/{board}/scores/{scoreId} {
+      allow read: if approved() && board.matches('^[a-z]+-(beginner|expert)$');
+      allow create: if approved()
+        && board.matches('^[a-z]+-(beginner|expert)$')
+        && request.resource.data.keys().hasOnly(['initials', 'score', 'level', 'uid', 'created'])
+        && request.resource.data.keys().hasAll(['initials', 'score', 'level', 'uid', 'created'])
+        && request.resource.data.initials is string
+        && request.resource.data.initials.matches('^[A-Z]{1,3}$')
+        && request.resource.data.score is int
+        && request.resource.data.score > 0 && request.resource.data.score < 10000000
+        && request.resource.data.level is int
+        && request.resource.data.level > 0 && request.resource.data.level < 1000
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

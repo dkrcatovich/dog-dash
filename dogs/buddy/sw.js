@@ -1,6 +1,6 @@
 // Offline support: cache the game files so it works without a connection once installed.
 // Bump VERSION whenever you change a game file so players get the update.
-const VERSION = 'buddy-v20';
+const VERSION = 'buddy-v21';
 const FILES = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const FILES = [
   '../../engine/obstacles.js',
   '../../engine/homes.js',
   '../../engine/scenes.js',
+  '../../engine/leaderboard.js',
   '../../engine/game.js',
   'manifest.webmanifest',
   'assets/icons/icon-192.png',

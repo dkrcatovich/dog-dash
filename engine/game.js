@@ -7,6 +7,7 @@
   const DOG_NAME = CFG.name;
   const STORE = CFG.storagePrefix || CFG.id;   // keeps each dog's best scores and settings separate
   const key = (k) => `${STORE}-${k}`;
+  if (window.Leaderboard) window.Leaderboard.init({ id: CFG.id, name: CFG.name, theme: CFG.theme });
 
   // Text a dog's config.js can override; these are the defaults.
   const DEFAULT_CHEERS = ['Good pup!', 'Zoomies!', 'So fast!', 'Who’s a good dog?', 'Almost nap time!'];
@@ -342,6 +343,10 @@
     }
   }
 
+  // Leaderboard (engine/leaderboard.js), if this page loads it.
+  const LB = window.Leaderboard || null;
+  const lbButton = () => ({ x: 12, y: 8, w: 92, h: 26 });
+
   // Mute button lives in the top right corner.
   function inMute(px, py) { return px > W - 50 && py < 46; }
 
@@ -369,6 +374,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const [px, py] = toWorld(e);
+    if (LB && state !== STATE.PLAY && inside(px, py, lbButton())) { LB.show(mode); return; }   // Top 10 button
     if (inMute(px, py)) {
       muted = !muted;
       localStorage.setItem(key('muted'), muted ? '1' : '0');
@@ -395,6 +401,7 @@
   window.addEventListener('pointercancel', letGo);
   const LEFT_KEYS = ['ArrowLeft', 'KeyA'], RIGHT_KEYS = ['ArrowRight', 'KeyD'];
   window.addEventListener('keydown', (e) => {
+    if (LB && LB.isOpen) return;   // typing initials or reading the leaderboard: the game ignores keys
     if (LEFT_KEYS.includes(e.code)) input.left = true;
     if (RIGHT_KEYS.includes(e.code)) input.right = true;
     if (state === STATE.TITLE && hasLevels && e.code === 'KeyL') { setLevel((levelIdx + 1) % LEVELS.length); return; }
@@ -597,6 +604,11 @@
     sparkle(x, y, '#ffffff');
     if (navigator.vibrate) navigator.vibrate(80);
     saveBest();
+    // Global leaderboard (runner only): if signed in and it's a top-10 score, ask for initials.
+    if (LB && isRunner()) {
+      const run = { mode, score: score(), level: stageIdx + 1 };
+      setTimeout(() => LB.gameOver(run), 900);
+    }
   }
 
   // ---------- Drawing helpers ----------
@@ -985,6 +997,7 @@
     if (state === STATE.TITLE) drawTitle();
     if (state === STATE.OVER) drawOver();
     drawMute();
+    if (LB && state !== STATE.PLAY) button(lbButton(), 'Top 10', false, 14);
     ctx.restore();
   }
 
