@@ -15,14 +15,14 @@ window.GAME_CONFIG = {
   theme: { accent: '#8e5bd6', accentDark: '#6a3fb0', soft: '#e2d4f7', softDark: '#c9b3ef' },
 
   // Cannoli: Hazel-sized poodle/chihuahua mix with a fluffy, curly cream-and-apricot coat,
-  // soft folded ears, a curly white-tipped tail held high, and a black harness.
+  // soft folded ears, a curly white-tipped tail held high, and a black strap harness.
   look: {
     coat: 'wiry',
     ears: 'folded',
     muzzle: 'short',
     beard: true,
     tail: 'up',
-    gear: 'harness',
+    gear: 'straps',
     colors: {
       fur: '#e9d2ae',
       furLight: '#f6ead6',

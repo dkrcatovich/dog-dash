@@ -46,7 +46,7 @@
     muzzle: 'short',        // 'short' or 'long'
     beard: true,            // scruffy beard, moustache and eyebrows
     tail: 'up',             // 'up' (scruffy, held high) or 'feathered' (held out, with long fur underneath)
-    gear: 'harness',        // 'harness', 'collar' or 'none'
+    gear: 'harness',        // 'harness' (mesh vest), 'straps' (thin strap harness), 'collar' or 'none'
     // Leg colours: 'fur' (same as the coat) or 'sock' (white at the bottom). nf/ff = near/far front, nb/fb = near/far back.
     legs: { nf: 'fur', ff: 'fur', nb: 'fur', fb: 'fur' },
     // White markings painted over the coat.
@@ -332,6 +332,23 @@
     g.globalAlpha = 1;
   }
 
+  // Simple strap harness: a thin strap around the chest behind the front legs, one over the
+  // shoulder to the front of the chest, and a metal leash ring on the back.
+  function strapHarness(g) {
+    g.save();
+    g.lineCap = 'round';
+    g.strokeStyle = COL.harness; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(7.5, -13); g.quadraticCurveTo(10, -2, 10.5, 8.5); g.stroke();           // girth strap
+    g.beginPath(); g.moveTo(8, -13.5); g.quadraticCurveTo(15, -15, 21.5, -6); g.stroke();          // shoulder-to-chest strap
+    g.strokeStyle = COL.harnessLight; g.lineWidth = 0.6;                                          // a little sheen
+    g.beginPath(); g.moveTo(7.2, -12); g.quadraticCurveTo(9.4, -2, 9.9, 7); g.stroke();
+    g.fillStyle = COL.harnessDark;                                                                 // buckle where they meet
+    g.fillRect(6.4, -15, 3.4, 2.6);
+    g.strokeStyle = '#c9ced3'; g.lineWidth = 1.1;                                                 // leash ring
+    g.beginPath(); g.arc(8.4, -16.8, 1.9, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+
   // Hot pink mesh step-in harness: wraps the chest and climbs over the shoulders.
   function vestPath(g) {
     g.beginPath();
@@ -428,6 +445,7 @@
     g.save();
     g.translate(far ? 16.5 : 21, -27);
     g.rotate((far ? -0.32 : -0.08) + lift * 0.3);
+    g.scale(0.82, 0.82);   // shepherd ears: tall but not giant
     g.fillStyle = far ? COL.furShade : COL.fur;
     g.beginPath(); g.moveTo(-6, 1); g.quadraticCurveTo(-4, -9, 0.5, -16); g.quadraticCurveTo(5.5, -8, 7, 1); g.closePath(); g.fill();
     if (!far) {
@@ -678,6 +696,7 @@
     }
 
     if (LOOK.gear === 'harness') harness(g);
+    else if (LOOK.gear === 'straps') strapHarness(g);
     else if (LOOK.gear === 'collar') collar(g);
 
     // near legs
