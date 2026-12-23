@@ -1,6 +1,6 @@
 // Offline support: cache the game files so it works without a connection once installed.
 // Bump VERSION whenever you change a game file so players get the update.
-const VERSION = 'buddy-v24';
+const VERSION = 'buddy-v25';
 const FILES = [
   './',
   'index.html',

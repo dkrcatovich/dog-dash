@@ -9,7 +9,7 @@
 //   w                - width, used for spacing
 window.makeHomes = function (ctx, rr, theme) {
   'use strict';
-  theme = theme || {};
+  theme = theme || {};   // available to homes that want the dog's colours
 
   // Hazel's nap bed (as in Hazel's Nap Drop): a gray storage tote with a big pink pillow on top.
   const napBed = {
@@ -119,29 +119,42 @@ window.makeHomes = function (ctx, rr, theme) {
     },
   };
 
-  // A big round cushion dog bed in the dog's theme colors (roomy enough for a large dog).
+  // A big, puffy round dog bed in the same greige as the couch-cushion obstacle
+  // (roomy enough for a large dog). Bolsters are drawn as overlapping puffs so it looks plush.
+  const BED = { light: '#e2d8ca', base: '#d0c4b2', dark: '#b2a590', seam: '#998c78' };
+  function puffRow(x, y, half, ry, n, col) {
+    ctx.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      const px = x - half + (2 * half) * (i / (n - 1));
+      ctx.beginPath(); ctx.ellipse(px, y + Math.abs(px - x) / half * 3, half / (n - 1) + 5, ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   const roundBed = {
-    w: 150,
-    restY: 10,
+    w: 160,
+    restY: 12,
     restDX: 0,
     back(x, ground) {
-      const soft = theme.soft || '#f4c6d7', dark = theme.softDark || '#e8a9c0', accent = theme.accentDark || '#d42479';
       ctx.fillStyle = 'rgba(60,30,10,0.22)';
-      ctx.beginPath(); ctx.ellipse(x, ground + 2, 76, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = dark;                                              // inner cushion (far rim behind)
-      ctx.beginPath(); ctx.ellipse(x, ground - 14, 66, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = soft;                                              // back bolster
-      ctx.beginPath(); ctx.ellipse(x, ground - 22, 70, 10, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, ground + 2, 80, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // back bolster: a row of plump puffs, highlighted on top
+      puffRow(x, ground - 26, 64, 13, 7, BED.base);
+      puffRow(x, ground - 30, 60, 7, 7, BED.light);
+      // soft sunken cushion the dog lies on
+      const cg = ctx.createLinearGradient(0, ground - 26, 0, ground - 6);
+      cg.addColorStop(0, BED.dark); cg.addColorStop(1, BED.base);
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(x, ground - 15, 68, 12, 0, 0, Math.PI * 2); ctx.fill();
     },
     front(x, ground) {
-      const soft = theme.soft || '#f4c6d7', accent = theme.accentDark || '#d42479';
-      ctx.fillStyle = soft;                                              // front bolster, in front of the dog
-      ctx.beginPath(); ctx.ellipse(x, ground - 8, 72, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = accent; ctx.lineWidth = 1.2; ctx.setLineDash([3, 2]);
-      ctx.beginPath(); ctx.ellipse(x, ground - 8, 66, 6.5, 0, 0.1, Math.PI - 0.1); ctx.stroke();
+      // front bolster in front of the dog: big puffs with a stitched seam and a soft shine
+      puffRow(x, ground - 9, 70, 11, 8, BED.base);
+      ctx.fillStyle = BED.light;
+      ctx.beginPath(); ctx.ellipse(x, ground - 14, 64, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = BED.seam; ctx.lineWidth = 1.1; ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.ellipse(x, ground - 7, 68, 6, 0, 0.15, Math.PI - 0.15); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.beginPath(); ctx.ellipse(x - 26, ground - 13, 22, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath(); ctx.ellipse(x - 28, ground - 15, 20, 2.2, 0, 0, Math.PI * 2); ctx.fill();
     },
   };
 
