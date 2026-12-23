@@ -41,7 +41,7 @@
 
   // Default shape options (Hazel). A dog's look overrides any of these.
   const DEFAULT_LOOK = {
-    coat: 'wiry',           // 'wiry' (scruffy terrier) or 'silky' (smooth, long feathering like a spaniel)
+    coat: 'wiry',           // 'wiry' (scruffy terrier), 'silky' (long feathering like a spaniel) or 'smooth' (sleek, short)
     ears: 'folded',         // 'folded' (stand up, tip folds over), 'long' (spaniel drop ears) or 'erect' (tall shepherd ears)
     muzzle: 'short',        // 'short' or 'long'
     beard: true,            // scruffy beard, moustache and eyebrows
@@ -80,8 +80,9 @@
   // Short fur strokes inside the current clip, flowing in direction `dir`.
   function furStrokes(g, rand, n, x0, x1, y0, y1, dir, colorsFor, len = [1.4, 3], width = 0.55) {
     // Silky coats get fewer, softer, wider strokes: a smooth sheen instead of scruff.
-    const silky = LOOK.coat === 'silky';
-    if (silky) { n = Math.round(n * 0.4); width *= 1.6; }
+    const silky = LOOK.coat === 'silky' || LOOK.coat === 'smooth';
+    const smooth = LOOK.coat === 'smooth';
+    if (silky) { n = Math.round(n * (smooth ? 0.22 : 0.4)); width *= 1.6; }
     g.lineWidth = width;
     for (let i = 0; i < n; i++) {
       const x = x0 + rand() * (x1 - x0);
@@ -101,12 +102,13 @@
   // Wispy tufts poking out from a line of points (the wiry terrier outline).
   function tufts(g, rand, pts, dirA, len, colors, width = 0.7) {
     // Silky coats: one shorter, smoother, thicker wisp per point instead of two scraggly ones.
-    const silky = LOOK.coat === 'silky';
+    const silky = LOOK.coat === 'silky' || LOOK.coat === 'smooth';
+    const smooth = LOOK.coat === 'smooth';
     g.lineWidth = silky ? width * 1.5 : width;
     for (const [x, y] of pts) {
       for (let k = 0; k < (silky ? 1 : 2); k++) {
         const a = dirA + (rand() - 0.5) * (silky ? 0.4 : 0.9);
-        const l = (len[0] + rand() * (len[1] - len[0])) * (silky ? 0.6 : 1);
+        const l = (len[0] + rand() * (len[1] - len[0])) * (smooth ? 0.35 : silky ? 0.6 : 1);
         g.strokeStyle = pick(rand, colors);
         g.globalAlpha = silky ? 0.85 : 0.7 + rand() * 0.3;
         g.beginPath();
@@ -175,7 +177,7 @@
       g.beginPath(); g.moveTo(px, py); g.lineTo(px - 0.8 - rand(), py + 1.5 + rand()); g.stroke();
     }
     // feathery wisps at the back of the leg
-    if (LOOK.coat === 'silky') {
+    if (LOOK.coat === 'silky' || LOOK.coat === 'smooth') {
       // long silky feathering down the back of the leg
       const fpts = [];
       for (let t = 0.1; t <= 0.9; t += 0.2) fpts.push([hx + (kx - hx) * t - nx * w1 * 0.7, hy + (ky - hy) * t - ny * w1 * 0.7]);
@@ -630,7 +632,8 @@
     const rand = rng(opts.seed || 7);
 
     const sock = (k) => LOOK.legs[k] === 'sock';
-    const silky = LOOK.coat === 'silky';
+    const silky = LOOK.coat === 'silky' || LOOK.coat === 'smooth';
+    const smooth = LOOK.coat === 'smooth';
 
     // far legs (in shadow)
     leg(g, rand, 12, 2, legs.ff[0], legs.ff[1], 9, 9.5, 3.4, 2.2, true, sock('ff'));

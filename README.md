@@ -41,7 +41,7 @@ dogs/
 ## Making a game for another dog
 
 1. Copy `dogs/hazel/` to `dogs/<newdog>/`.
-2. Edit its `config.js`: `id`, `storagePrefix` (so best scores don't mix), `name`, `title`, `tagline`, `theme` colours, `look`, `prizes` and `obstacles`. `look` sets the coat (`wiry`/`silky`), ears (`folded`/`long`/`erect`), `size` (bigger dog: sprite and hitbox), muzzle, beard, tail, gear (`harness`/`collar`/`none`), white socks per leg, white markings, and any colour; see `DEFAULT_LOOK` and `DEFAULT_COL` in `engine/dog-sprite.js`, and `dogs/buddy/config.js` for a very different dog.
+2. Edit its `config.js`: `id`, `storagePrefix` (so best scores don't mix), `name`, `title`, `tagline`, `theme` colours, `look`, `prizes` and `obstacles`. `look` sets the coat (`wiry`/`silky`/`smooth`), ears (`folded`/`long`/`erect`), `size` (bigger dog: sprite and hitbox), muzzle, beard, tail, gear (`harness`/`collar`/`none`), white socks per leg, white markings, and any colour; see `DEFAULT_LOOK` and `DEFAULT_COL` in `engine/dog-sprite.js`, and `dogs/buddy/config.js` for a very different dog.
 3. Update the name and icons in its `manifest.webmanifest` and `index.html`, and the `VERSION` in its `sw.js`.
 4. Add a card for it in the top-level `index.html`.
 

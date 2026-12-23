@@ -14,11 +14,11 @@ window.GAME_CONFIG = {
   // Colours for buttons, highlights and the dog bed.
   theme: { accent: '#e07a2c', accentDark: '#b85a16', soft: '#f8dcc2', softDark: '#f0c29a' },
 
-  // Zoey: a big (~100 lb) German shepherd mix. Reddish-tan coat, white chest and legs,
+  // Zoey: a big (~100 lb) German shepherd mix. Orange-tan coat, white chest and legs,
   // tall pointed ears, a long muzzle, a bushy tail, and a dark green collar.
   look: {
     size: 1.35,           // bigger than the others (sprite and hitbox)
-    coat: 'silky',
+    coat: 'smooth',
     ears: 'erect',
     muzzle: 'long',
     beard: false,
@@ -27,12 +27,12 @@ window.GAME_CONFIG = {
     legs: { nf: 'sock', ff: 'sock', nb: 'sock', fb: 'sock' },
     markings: { chest: true, muzzle: true },
     colors: {
-      fur: '#d39a5a',
-      furLight: '#e6b77e',
-      furCream: '#f2dcc0',
-      furMid: '#bf8448',
-      furDark: '#a86d36',
-      furShade: '#b98048',
+      fur: '#d9894a',
+      furLight: '#eba66a',
+      furCream: '#f4d4ae',
+      furMid: '#c4743c',
+      furDark: '#aa5f2c',
+      furShade: '#bd6f38',
       earInner: '#f3e3cf',
       mark: '#f6f1ea',
       markShade: '#e2d9cc',
