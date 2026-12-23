@@ -544,6 +544,10 @@
     for (const o of obstacles) {
       // Some obstacles only count in part: the bottom hitH (tall people) or a slice hitX..hitX+hitW (swings).
       const hb = { x: o.x + (o.hitX || 0), y: GROUND - (o.hitH || o.h), w: o.hitW || o.w, h: o.hitH || o.h };
+      // The collision check trims 8 units off every edge to be forgiving, which made very flat
+      // obstacles (the ice patch is 6 tall) impossible to hit. Give them a 18-unit-tall hit zone,
+      // so the dog still has to hop over them.
+      if (hb.h < 18) { hb.y -= 18 - hb.h; hb.h = 18; }
       if (hit(box, hb, 8)) { gameOver(); return; }
     }
     for (const b of prizes) {
