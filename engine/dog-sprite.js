@@ -42,7 +42,7 @@
   // Default shape options (Hazel). A dog's look overrides any of these.
   const DEFAULT_LOOK = {
     coat: 'wiry',           // 'wiry' (scruffy terrier) or 'silky' (smooth, long feathering like a spaniel)
-    ears: 'folded',         // 'folded' (stand up, tip folds over) or 'long' (spaniel drop ears)
+    ears: 'folded',         // 'folded' (stand up, tip folds over), 'long' (spaniel drop ears) or 'erect' (tall shepherd ears)
     muzzle: 'short',        // 'short' or 'long'
     beard: true,            // scruffy beard, moustache and eyebrows
     tail: 'up',             // 'up' (scruffy, held high) or 'feathered' (held out, with long fur underneath)
@@ -50,7 +50,7 @@
     // Leg colours: 'fur' (same as the coat) or 'sock' (white at the bottom). nf/ff = near/far front, nb/fb = near/far back.
     legs: { nf: 'fur', ff: 'fur', nb: 'fur', fb: 'fur' },
     // White markings painted over the coat.
-    markings: { spots: false, chest: false, nape: false, blaze: false, specks: false }, // blaze: true (wide) or 'thin'
+    markings: { spots: false, chest: false, nape: false, blaze: false, specks: false, muzzle: false }, // blaze: true (wide) or 'thin'; muzzle: pale muzzle/cheeks
   };
   let LOOK = DEFAULT_LOOK; // set per dog by paintDog()
 
@@ -423,11 +423,30 @@
     g.restore();
   }
 
+  // Tall pointed shepherd ear standing straight up, with a pale furry inside.
+  function erectEar(g, rand, far, lift) {
+    g.save();
+    g.translate(far ? 16.5 : 21, -27);
+    g.rotate((far ? -0.32 : -0.08) + lift * 0.3);
+    g.fillStyle = far ? COL.furShade : COL.fur;
+    g.beginPath(); g.moveTo(-6, 1); g.quadraticCurveTo(-4, -9, 0.5, -16); g.quadraticCurveTo(5.5, -8, 7, 1); g.closePath(); g.fill();
+    if (!far) {
+      g.fillStyle = COL.earInner || COL.furCream;
+      g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(-1.5, -7, 0.8, -12); g.quadraticCurveTo(3.8, -6, 4.2, 0); g.closePath(); g.fill();
+      tufts(g, rand, [[-1, -3], [0.5, -6], [2, -2]], -Math.PI / 2 + 0.4, [1.2, 2.4], [COL.furCream, COL.furLight], 0.5);
+      g.strokeStyle = COL.furDark; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(-6, 1); g.quadraticCurveTo(-4, -9, 0.5, -16); g.stroke();
+    }
+    g.restore();
+  }
+
   function head(g, rand, sleeping, earLift) {
     const M = LOOK.muzzle === 'long' ? 1.8 : 0;   // shift the muzzle forward for a longer nose
     // far ear peeks out behind the head
     if (LOOK.ears === 'long') {
       longEar(g, rand, true, -0.15 + earLift);
+    } else if (LOOK.ears === 'erect') {
+      erectEar(g, rand, true, earLift);
     } else {
       g.fillStyle = COL.earDark;
       g.beginPath();
@@ -458,6 +477,14 @@
       (x, y) => Math.atan2(y + 21, x - 27) + 0.2,
       (x, y, r) => (y < -24 ? pick(r, [COL.furMid, COL.fur, COL.furDark]) : pick(r, [COL.furLight, COL.fur, COL.furCream])),
       [1.2, 2.6], 0.5);
+    if (LOOK.markings.muzzle) {
+      // pale muzzle and lower cheeks (shepherd style)
+      const M2 = LOOK.muzzle === 'long' ? 1.8 : 0;
+      g.fillStyle = COL.mark;
+      g.beginPath(); g.ellipse(31.5 + M2 / 2, -18.2, 6.5 + M2 / 2, 3.6, 0.12, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(24.5, -17.5, 6.5, 4, -0.2, 0, Math.PI * 2); g.fill();
+      furStrokes(g, rand, 18, 18, 40, -22, -14, () => Math.PI * 0.6, (x, y, r) => pick(r, [COL.mark, COL.markShade]), [1, 2.2], 0.45);
+    }
     if (LOOK.markings.blaze === 'thin') {
       // narrow white stripe down the middle of the face, widening a little over the front of the muzzle
       g.fillStyle = COL.mark;
@@ -548,6 +575,7 @@
     }
 
     if (LOOK.ears === 'long') { longEar(g, rand, false, earLift); return; }
+    if (LOOK.ears === 'erect') { erectEar(g, rand, false, earLift); return; }
 
     // near ear: stands up, then the brown tip folds forward
     g.save(); g.translate(21.5, -26.5); g.scale(1.35, 1.35); g.translate(-21.5, 26.5);

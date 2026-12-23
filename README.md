@@ -21,7 +21,7 @@ index.html            picker page linking to each dog's game
 engine/               the shared game, used by every dog
   game.js               loop, input, physics, scoring, screens, background
   dog-sprite.js         paintDog(look): paints any dog from a description
-  prizes.js             library of prize drawings (bone, hippo, clam, scarecrow, tennis ball, rope, CD, soap, flip phone, wallet, ham)
+  prizes.js             library of prize drawings (bone, hippo, clam, scarecrow, tennis ball, rope, CD, soap, flip phone, wallet, ham, Halloween lamb, stick, giant pizza slice, tug rope)
   obstacles.js          library of obstacles for every level (house, kitchen, sidewalk, park, backyard, beach, snow)
   scenes.js             backgrounds for later runner levels (kitchen, suburb, park, backyard, beach, snowySidewalk)
   homes.js              each dog's favorite spot at the end of a level
@@ -34,12 +34,14 @@ dogs/
     manifest.webmanifest, sw.js   home-screen install and offline play
     assets/icons        app icons (original photos live in assets/photos on the Mac only; not in git)
   buddy/                Buddy: black springer spaniel, white nape, face stripe and three socks
+  zoey/                 Zoey: big German shepherd mix (look.size 1.35), tall ears, green collar
+  cannoli/              Cannoli: small curly poodle/chihuahua mix, black harness
 ```
 
 ## Making a game for another dog
 
 1. Copy `dogs/hazel/` to `dogs/<newdog>/`.
-2. Edit its `config.js`: `id`, `storagePrefix` (so best scores don't mix), `name`, `title`, `tagline`, `theme` colours, `look`, `prizes` and `obstacles`. `look` sets the coat (`wiry`/`silky`), ears (`folded`/`long`), muzzle, beard, tail, gear (`harness`/`collar`/`none`), white socks per leg, white markings, and any colour; see `DEFAULT_LOOK` and `DEFAULT_COL` in `engine/dog-sprite.js`, and `dogs/buddy/config.js` for a very different dog.
+2. Edit its `config.js`: `id`, `storagePrefix` (so best scores don't mix), `name`, `title`, `tagline`, `theme` colours, `look`, `prizes` and `obstacles`. `look` sets the coat (`wiry`/`silky`), ears (`folded`/`long`/`erect`), `size` (bigger dog: sprite and hitbox), muzzle, beard, tail, gear (`harness`/`collar`/`none`), white socks per leg, white markings, and any colour; see `DEFAULT_LOOK` and `DEFAULT_COL` in `engine/dog-sprite.js`, and `dogs/buddy/config.js` for a very different dog.
 3. Update the name and icons in its `manifest.webmanifest` and `index.html`, and the `VERSION` in its `sw.js`.
 4. Add a card for it in the top-level `index.html`.
 

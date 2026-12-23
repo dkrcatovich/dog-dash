@@ -536,5 +536,104 @@ window.makePrizeArt = function (ctx, rr) {
     ctx.restore();
   }
 
-  return { bone, hippo, clam, scarecrow, tennisBall, rope, cd, soap, phone, wallet, ham, chicken, egg, tomato, plate };
+  // Halloween Lamb Chop plush: cream lamb lying down, orange ears, sleepy eyes, black witch hat.
+  function lamb(b) {
+    const y = b.y + Math.sin(b.bob) * 4;
+    ctx.save();
+    ctx.translate(b.x, y);
+    glow('rgba(255, 220, 90, 0.3)');
+    ctx.rotate(-0.1);
+    ctx.fillStyle = '#fbf6ea';                                                    // fluffy body
+    ctx.beginPath(); ctx.ellipse(4, 3, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    for (const [fx, fy] of [[0, 1], [6, 4], [11, 0], [-4, 5]]) { ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#f39a2c';                                                    // orange feet
+    ctx.beginPath(); ctx.ellipse(-3, 9, 3, 1.8, 0, 0, Math.PI * 2); ctx.ellipse(8, 9, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6efdc';                                                    // head
+    ctx.beginPath(); ctx.ellipse(-10, 0, 6.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f39a2c';                                                    // floppy orange ears
+    ctx.beginPath(); ctx.ellipse(-16, 2, 2.6, 4.6, 0.6, 0, Math.PI * 2); ctx.ellipse(-4.5, 2.5, 2.6, 4.6, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2b2321'; ctx.lineWidth = 0.7;                             // sleepy eyes with lashes
+    for (const ex of [-13, -8]) { ctx.beginPath(); ctx.arc(ex, -1, 1.5, 0.2, Math.PI - 0.2); ctx.stroke(); }
+    ctx.strokeStyle = '#7a4a2a';
+    ctx.beginPath(); ctx.moveTo(-10.5, 2); ctx.lineTo(-10.5, 3.6); ctx.moveTo(-12.5, 4.6); ctx.lineTo(-10.5, 3.6); ctx.lineTo(-8.5, 4.6); ctx.stroke();
+    ctx.fillStyle = '#e0604f'; ctx.fillRect(-9, 4.2, 2, 0.9);                     // little red lip
+    ctx.fillStyle = '#1f1f22';                                                    // witch hat
+    ctx.beginPath(); ctx.ellipse(-10, -5, 9, 2.4, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-15, -5.5); ctx.quadraticCurveTo(-13, -13, -18, -18); ctx.quadraticCurveTo(-9, -14, -5, -6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // A big chewed stick.
+  function stick(b) {
+    const y = b.y + Math.sin(b.bob) * 4;
+    ctx.save();
+    ctx.translate(b.x, y);
+    glow('rgba(255, 220, 90, 0.3)');
+    ctx.rotate(-0.28);
+    ctx.strokeStyle = '#7a4f2c'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-18, 2); ctx.quadraticCurveTo(0, -2, 18, 1); ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(4, -0.5); ctx.lineTo(10, -8); ctx.stroke();       // side branch
+    ctx.strokeStyle = '#9a6a3e'; ctx.lineWidth = 1.2;                              // bark highlight
+    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(0, -3.5, 14, -1); ctx.stroke();
+    ctx.fillStyle = '#d9b27c';                                                     // chewed pale ends
+    ctx.beginPath(); ctx.arc(18, 1, 2.6, 0, Math.PI * 2); ctx.arc(-18, 2, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4f9a3f';                                                     // one leaf still on
+    ctx.beginPath(); ctx.ellipse(11, -10, 3.2, 1.8, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Giant stuffed plush pizza slice: puffy crust, cheese, pepperoni, stitched seams.
+  function pizza(b) {
+    const y = b.y + Math.sin(b.bob) * 4;
+    ctx.save();
+    ctx.translate(b.x, y);
+    glow('rgba(255, 220, 90, 0.3)');
+    ctx.rotate(0.2);
+    ctx.fillStyle = '#f2c94c';                                                     // cheese triangle
+    ctx.beginPath(); ctx.moveTo(-14, -9); ctx.lineTo(14, -9); ctx.quadraticCurveTo(2, 4, 0, 14); ctx.quadraticCurveTo(-2, 4, -14, -9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d99a3e';                                                     // puffy crust
+    rr(-16, -14, 32, 7, 3.5); ctx.fill();
+    ctx.fillStyle = '#f0c07a'; ctx.fillRect(-13, -13, 26, 1.6);
+    ctx.fillStyle = '#d6362b';                                                     // pepperoni
+    for (const [px, py, r] of [[-6, -3, 3], [5, -4, 2.8], [0, 4, 2.4]]) { ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(120,70,20,0.5)'; ctx.lineWidth = 0.8;                  // plush stitching
+    ctx.setLineDash([1.4, 1.2]);
+    ctx.beginPath(); ctx.moveTo(-12, -7); ctx.quadraticCurveTo(-2, 3, 0, 11); ctx.quadraticCurveTo(2, 3, 12, -7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#2b2321';                                                      // cute plush face
+    ctx.beginPath(); ctx.arc(-3, -7.5, 0.9, 0, Math.PI * 2); ctx.arc(3, -7.5, 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Tug-of-war rope: thick braided multicolor rope with a big knot at each end.
+  function tugRope(b) {
+    const y = b.y + Math.sin(b.bob) * 4;
+    ctx.save();
+    ctx.translate(b.x, y);
+    glow('rgba(255, 220, 90, 0.3)');
+    ctx.rotate(0.2);
+    ctx.lineCap = 'round';
+    const cols = ['#2f7de1', '#e0604f', '#f2d14b'];
+    for (let k = 0; k < 3; k++) {                                                   // three braided strands
+      ctx.strokeStyle = cols[k]; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let t = 0; t <= 1.001; t += 0.05) {
+        const x = -12 + 24 * t, yy = Math.sin(t * Math.PI * 4 + k * 2.1) * 2;
+        if (t === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    for (const side of [-1, 1]) {
+      const kx = side * 15;
+      ctx.fillStyle = '#e0604f'; ctx.beginPath(); ctx.arc(kx, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#2f7de1'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(kx, 0, 3, 0.4, 2.8); ctx.stroke();
+      ctx.strokeStyle = '#f2d14b'; ctx.lineWidth = 1;                                 // frayed tassel
+      for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(kx + side * 4, j); ctx.lineTo(kx + side * 9, j * 2.2); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  return { bone, hippo, clam, scarecrow, tennisBall, rope, cd, soap, phone, wallet, ham, chicken, egg, tomato, plate, lamb, stick, pizza, tugRope };
 };

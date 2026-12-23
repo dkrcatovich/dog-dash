@@ -7,8 +7,9 @@
 //   restY            - how far above the floor the dog lies when settled (0 = on the floor)
 //   restDX           - where the dog settles, relative to the home's centre
 //   w                - width, used for spacing
-window.makeHomes = function (ctx, rr) {
+window.makeHomes = function (ctx, rr, theme) {
   'use strict';
+  theme = theme || {};
 
   // Hazel's nap bed (as in Hazel's Nap Drop): a gray storage tote with a big pink pillow on top.
   const napBed = {
@@ -118,5 +119,31 @@ window.makeHomes = function (ctx, rr) {
     },
   };
 
-  return { napBed, crate };
+  // A big round cushion dog bed in the dog's theme colors (roomy enough for a large dog).
+  const roundBed = {
+    w: 150,
+    restY: 10,
+    restDX: 0,
+    back(x, ground) {
+      const soft = theme.soft || '#f4c6d7', dark = theme.softDark || '#e8a9c0', accent = theme.accentDark || '#d42479';
+      ctx.fillStyle = 'rgba(60,30,10,0.22)';
+      ctx.beginPath(); ctx.ellipse(x, ground + 2, 76, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dark;                                              // inner cushion (far rim behind)
+      ctx.beginPath(); ctx.ellipse(x, ground - 14, 66, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = soft;                                              // back bolster
+      ctx.beginPath(); ctx.ellipse(x, ground - 22, 70, 10, 0, Math.PI, 0); ctx.fill();
+    },
+    front(x, ground) {
+      const soft = theme.soft || '#f4c6d7', accent = theme.accentDark || '#d42479';
+      ctx.fillStyle = soft;                                              // front bolster, in front of the dog
+      ctx.beginPath(); ctx.ellipse(x, ground - 8, 72, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.2; ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.ellipse(x, ground - 8, 66, 6.5, 0, 0.1, Math.PI - 0.1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.ellipse(x - 26, ground - 13, 22, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    },
+  };
+
+  return { napBed, crate, roundBed };
 };

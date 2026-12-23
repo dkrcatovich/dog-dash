@@ -157,8 +157,9 @@
   let newBest = false;
 
   const DOG_START_X = 90;
+  const SIZE = (CFG.look && CFG.look.size) || 1;   // a dog's look.size scales her sprite and her hitbox (Zoey is big)
   const dog = {
-    x: DOG_START_X, y: 0, vy: 0, w: 60, h: 46,
+    x: DOG_START_X, y: 0, vy: 0, w: Math.round(60 * SIZE), h: Math.round(46 * SIZE),
     onGround: true, holding: false, runT: 0, flop: 0,
   };
 
@@ -290,7 +291,7 @@
   const SCENES = window.makeScenes ? window.makeScenes({ ctx, rr, mod: (a, n) => ((a % n) + n) % n, H, GROUND, get W() { return W; } }) : {};
   reset();   // (here, once the list of levels exists)
 
-  const HOMES = window.makeHomes ? window.makeHomes(ctx, rr) : {};
+  const HOMES = window.makeHomes ? window.makeHomes(ctx, rr, CFG.theme) : {};
   const HOME = HOMES[CFG.home] || null;
   const finishYards = () => (STAGE().finishYards ?? LEVEL().finishYards ?? CFG.finishYards ?? 0);
   const FINISH = () => (HOME ? finishYards() * 10 : 0);         // in world units (10 per yard)
@@ -757,7 +758,7 @@
 
   // ---------- The dog (painted by dog-sprite.js from config.look, drawn here) ----------
   const SPRITE = window.paintDog(CFG.look || {});
-  const DOG_SCALE = 1.1;
+  const DOG_SCALE = 1.1 * SIZE;
 
   // Non-runner levels get a small API to the engine: drawing helpers, the dog sprite, input, scoring.
   const levelAPI = {
