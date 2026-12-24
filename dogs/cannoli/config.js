@@ -47,7 +47,7 @@ window.GAME_CONFIG = {
   prizes: [
     { kind: 'bone', points: 10, weight: 45 },
     { kind: 'tennisBall', points: 15, weight: 35, label: 'Ball!', sparkle: '#d4f04a' },
-    { kind: 'lamb', points: 25, weight: 20, label: 'Lamb!', sparkle: '#f39a2c' },
+    { kind: 'lamb', points: 25, weight: 20, label: 'Spooky Chops!', sparkle: '#f39a2c' },   // the Halloween Lamb Chop
   ],
 
   // Obstacles for the first level (the house). Later levels have their own, set in the engine.

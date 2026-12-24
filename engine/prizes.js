@@ -635,5 +635,28 @@ window.makePrizeArt = function (ctx, rr) {
     ctx.restore();
   }
 
-  return { bone, hippo, clam, scarecrow, tennisBall, rope, cd, soap, phone, wallet, ham, chicken, egg, tomato, plate, lamb, stick, pizza, tugRope };
+  // A smooth gray river rock.
+  function rock(b) {
+    const y = b.y + Math.sin(b.bob) * 4;
+    ctx.save();
+    ctx.translate(b.x, y);
+    glow('rgba(255, 220, 90, 0.3)');
+    const rg = ctx.createRadialGradient(-4, -4, 1, 0, 0, 13);
+    rg.addColorStop(0, '#b9b4ac');
+    rg.addColorStop(1, '#7d7871');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(-12, 3); ctx.bezierCurveTo(-13, -6, -4, -10, 3, -8);
+    ctx.bezierCurveTo(11, -7, 14, -1, 12, 4); ctx.bezierCurveTo(10, 9, -9, 10, -12, 3);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,65,60,0.35)'; ctx.lineWidth = 0.8;                 // a faint crack and speckles
+    ctx.beginPath(); ctx.moveTo(2, -7); ctx.quadraticCurveTo(4, -2, 1, 3); ctx.stroke();
+    ctx.fillStyle = 'rgba(70,65,60,0.35)';
+    for (const [sx, sy] of [[-6, 2], [6, 1], [-2, -4], [8, -4]]) { ctx.beginPath(); ctx.arc(sx, sy, 0.8, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.ellipse(-5, -5, 4, 1.6, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  return { bone, hippo, clam, scarecrow, tennisBall, rope, cd, soap, phone, wallet, ham, chicken, egg, tomato, plate, lamb, stick, pizza, tugRope, rock };
 };

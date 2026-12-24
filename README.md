@@ -21,7 +21,7 @@ index.html            picker page linking to each dog's game
 engine/               the shared game, used by every dog
   game.js               loop, input, physics, scoring, screens, background
   dog-sprite.js         paintDog(look): paints any dog from a description
-  prizes.js             library of prize drawings (bone, hippo, clam, scarecrow, tennis ball, rope, CD, soap, flip phone, wallet, ham, Halloween lamb, stick, giant pizza slice, tug rope)
+  prizes.js             library of prize drawings (bone, hippo, clam, scarecrow, tennis ball, rope, CD, soap, flip phone, wallet, ham, Halloween lamb, stick, giant pizza slice, tug rope, rock)
   obstacles.js          library of obstacles for every level (house, kitchen, sidewalk, park, backyard, beach, snow)
   scenes.js             backgrounds for later runner levels (kitchen, suburb, park, backyard, beach, snowySidewalk)
   homes.js              each dog's favorite spot at the end of a level

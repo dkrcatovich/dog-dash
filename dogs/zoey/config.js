@@ -51,6 +51,7 @@ window.GAME_CONFIG = {
   prizes: [
     { kind: 'tennisBall', points: 10, weight: 35, label: 'Ball!', sparkle: '#d4f04a' },
     { kind: 'stick', points: 15, weight: 25, label: 'Stick!', sparkle: '#d9b27c' },
+    { kind: 'rock', points: 15, weight: 20, label: 'Rock!', sparkle: '#c9ced3' },
     { kind: 'tugRope', points: 15, weight: 25, label: 'Tug!', sparkle: '#2f7de1' },
     { kind: 'pizza', points: 25, weight: 15, size: 1.4, label: 'Pizza!', sparkle: '#f2c94c' },   // giant!
   ],
