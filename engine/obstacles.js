@@ -554,16 +554,19 @@ window.makeObstacles = function (ctx, rr) {
       },
     },
     soccerNet: {
-      // small backyard soccer goal, side view
-      w: 56, h: 46,
+      // small backyard soccer goal, side view (taller than the tee and mower, shorter than the swing set).
+      // The goal slopes down toward the back, so the hit zone is a little lower than the front post.
+      w: 56, h: 62, hitH: 54,
       draw(o) {
         const { x, y, w, h } = o;
         const g = y + h;
+        const backTop = y + h * 0.3;                                                // the back of the goal slopes down
+        const topAt = (px) => y + 2 + (backTop - y - 2) * ((px - x - 4) / (w - 6));
         ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.8;             // net mesh
-        for (let i = 1; i < 7; i++) { ctx.beginPath(); ctx.moveTo(x + 4 + i * 7, y + 2 + i * 2); ctx.lineTo(x + 4 + i * 7, g); ctx.stroke(); }
-        for (let j = 1; j < 6; j++) { ctx.beginPath(); ctx.moveTo(x + 4, y + j * 8); ctx.lineTo(x + w - 2, y + 14 + j * 6); ctx.stroke(); }
+        for (let i = 1; i < 8; i++) { const px = x + 4 + i * (w - 6) / 8; ctx.beginPath(); ctx.moveTo(px, topAt(px)); ctx.lineTo(px, g); ctx.stroke(); }
+        for (let j = 1; j < 7; j++) { const f = j / 7; ctx.beginPath(); ctx.moveTo(x + 4, y + 2 + (h - 2) * f); ctx.lineTo(x + w - 2, backTop + (g - backTop) * f); ctx.stroke(); }
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';      // frame
-        ctx.beginPath(); ctx.moveTo(x + 4, g); ctx.lineTo(x + 4, y + 2); ctx.lineTo(x + w - 2, y + 16); ctx.lineTo(x + w - 2, g); ctx.lineTo(x + 4, g); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 4, g); ctx.lineTo(x + 4, y + 2); ctx.lineTo(x + w - 2, backTop); ctx.lineTo(x + w - 2, g); ctx.lineTo(x + 4, g); ctx.stroke();
         ctx.fillStyle = '#ffffff';                                                    // soccer ball beside it
         ctx.beginPath(); ctx.arc(x + 2, g - 6, 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#1f1f22';
