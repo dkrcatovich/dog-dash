@@ -331,6 +331,9 @@
     announceStage();
   }
   function press() {
+    // While the leaderboard is checking a score, asking for initials, or showing the board,
+    // a tap or key press must not start the next run.
+    if (lbBusy || (LB && LB.isOpen)) return;
     if (state === STATE.TITLE) { start(); if (isRunner()) jump(); return; }
     if (state === STATE.OVER) {
       if (performance.now() - overAt > 500) {
@@ -358,6 +361,7 @@
 
   // Leaderboard (engine/leaderboard.js), if this page loads it.
   const LB = window.Leaderboard || null;
+  let lbBusy = false;   // true from a crash until the leaderboard has checked (and maybe saved) the score
   const lbButton = () => ({ x: 12, y: 8, w: 92, h: 26 });
 
   // Mute button lives in the top right corner.
@@ -632,7 +636,8 @@
     // Global leaderboard (runner only): if signed in and it's a top-10 score, ask for initials.
     if (LB && isRunner()) {
       const run = { mode, score: score(), level: stageIdx + 1 };
-      setTimeout(() => LB.gameOver(run), 900);
+      lbBusy = true;
+      Promise.resolve(LB.gameOver(run, 900)).finally(() => { lbBusy = false; });
     }
   }
 
@@ -1001,7 +1006,7 @@
       ctx.globalAlpha = pulse;
       const tapLine = won ? (moreStages() ? `Tap for Level ${stageIdx + 2}: ${stageAt(stageIdx + 1).name}${stageIdx + 1 >= STAGES.length && (stageIdx + 1) % STAGES.length === 0 ? ' (faster!)' : ''}` : (STAGES.length > 1 ? 'All levels done! Tap to play again' : 'Tap to play again'))
         : runner ? 'Tap to run again' : 'Tap to play again';
-      text(tapLine, W / 2, 178, 15, C.text);
+      text(lbBusy ? 'Checking the leaderboard…' : tapLine, W / 2, 178, 15, C.text);
       ctx.globalAlpha = 1;
       button(changeSpeedButton(), hasLevels ? 'Menu' : 'Change speed', false, 13);
     }

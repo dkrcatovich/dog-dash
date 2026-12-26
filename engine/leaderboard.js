@@ -31,6 +31,7 @@ window.Leaderboard = (() => {
   let theme = { accent: '#ff3e9b', accentDark: '#d42479', soft: '#f4c6d7' };
   let dogId = 'dog', dogName = 'Dog';
   let view = null;                                 // what the overlay is showing, so sign-in can refresh it
+  let modal = false;                               // true while asking for initials: only Save or Skip closes it
 
   // ---------- Firebase ----------
   async function load() {
@@ -98,9 +99,9 @@ window.Leaderboard = (() => {
     root = document.createElement('div');
     root.className = 'lb-back';
     root.style.display = 'none';
-    root.addEventListener('pointerdown', (e) => { if (e.target === root) close(); });
+    root.addEventListener('pointerdown', (e) => { if (e.target === root && !modal) close(); });
     // Keep game controls (Space, arrows, M) from firing while the overlay is open.
-    root.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
+    root.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !modal) close(); });
     document.body.appendChild(root);
     return root;
   }
@@ -122,6 +123,7 @@ window.Leaderboard = (() => {
     root.style.display = 'none';
     root.innerHTML = '';
     view = null;
+    modal = false;
     api.isOpen = false;
   }
   const $ = (sel) => root.querySelector(sel);
@@ -195,14 +197,28 @@ window.Leaderboard = (() => {
 
   // After a run ends: if the player is signed in, approved, and the score makes the top 10,
   // ask for initials and save it. Quietly does nothing otherwise.
-  async function gameOver({ mode, score, level }) {
+  // Returns a promise that settles once the player is done: right away if there's nothing to
+  // save, or after they press Save or Skip. game.js won't start a new run until then.
+  // `delayMs` lets the crash play out on screen before the window appears.
+  async function gameOver({ mode, score, level }, delayMs = 0) {
     if (!localStorage.getItem(WAS_SIGNED_IN) || score <= 0) return;
     try {
+      const wait = new Promise((r) => setTimeout(r, delayMs));
       await load();
       if (!user) return;
       const rows = await top(mode);
+      await wait;
       const qualifies = rows.length < TOP_N || score > rows[rows.length - 1].score;
       if (!qualifies) return;
+      return await askInitials(mode, score, level, rows);
+    } catch (e) {
+      if (e.code === 'permission-denied') approved = false;
+      else console.warn('Leaderboard:', e.code || e);
+    }
+  }
+
+  function askInitials(mode, score, level, rows) {
+    return new Promise((done) => {
       const rank = rows.filter((r) => r.score >= score).length + 1;
       const last = localStorage.getItem('dogdash:initials') || '';
       open(`
@@ -211,6 +227,7 @@ window.Leaderboard = (() => {
         <input class="lb-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(last)}">
         <div class="lb-actions"><button class="lb-btn primary" data-act="save">Save</button><button class="lb-btn" data-act="skip">Skip</button></div>
         <p class="lb-note" data-msg></p>`);
+      modal = true;
       const input = $('.lb-input');
       input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); });
       setTimeout(() => { input.focus(); input.select(); }, 50);
@@ -223,7 +240,9 @@ window.Leaderboard = (() => {
           const ref = await fb.addDoc(scoresCol(mode), {
             initials, score: Math.floor(score), level: Math.floor(level || 1), uid: user.uid, created: fb.serverTimestamp(),
           });
-          render({ mode, highlightId: ref.id });
+          modal = false;
+          render({ mode, highlightId: ref.id });   // shows the board; the player closes it when ready
+          done();
         } catch (e) {
           console.warn('Leaderboard save:', e.code || e);
           $('[data-act="save"]').disabled = false;
@@ -232,11 +251,8 @@ window.Leaderboard = (() => {
       };
       $('[data-act="save"]').onclick = save;
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
-      $('[data-act="skip"]').onclick = close;
-    } catch (e) {
-      if (e.code === 'permission-denied') approved = false;
-      else console.warn('Leaderboard:', e.code || e);
-    }
+      $('[data-act="skip"]').onclick = () => { close(); done(); };
+    });
   }
 
   const api = {
