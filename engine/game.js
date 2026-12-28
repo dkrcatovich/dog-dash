@@ -15,6 +15,10 @@
   const OVER_TITLE = CFG.overTitle || 'Oof! Nap time.';                          // game over headline
   const WIN_TITLE = CFG.winTitle || 'Made it home!';                             // headline when the level is finished
 
+  // True inside the Android app (android/), which adds this word to the browser's user agent.
+  // The app is what runs on a car screen, so it pauses and remembers a run when it's interrupted.
+  const IN_APP = /DogDashApp/.test(navigator.userAgent);
+
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
@@ -29,7 +33,8 @@
   function resize() {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
-    W = Math.max(420, Math.min(960, Math.round(H * cw / ch)));
+    // Some car screens are very wide strips, so the app may show more of the world to fill them.
+    W = Math.max(420, Math.min(IN_APP ? 1500 : 960, Math.round(H * cw / ch)));
     const s = Math.min(cw / W, ch / H);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     Object.assign(view, { s, cw, ch, dpr, x: (cw - W * s) / 2, y: (ch - H * s) / 2, portrait: ch > cw * 1.1 });
@@ -68,6 +73,7 @@
   // every one of those, not just the first, until it's running.
   let audio = null;
   let master = null;
+  let paused = false;   // only the Android app pauses; see "Pausing" below
   let muted = localStorage.getItem(key('muted')) === '1';
   // On iPhone, let game sound play even when the ring/silent switch is on silent.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
@@ -95,7 +101,7 @@
     window.addEventListener(type, unlockAudio, { capture: true, passive: true }));
 
   function beep(freq, dur, type = 'square', vol = 0.06, slideTo = null) {
-    if (muted || !audio) return;
+    if (muted || !audio || paused) return;
     try {
       if (audio.state !== 'running') audio.resume();
       const t = audio.currentTime + 0.01;
@@ -330,7 +336,49 @@
     state = STATE.PLAY;
     announceStage();
   }
+
+  // ---------- Pausing (Android app only) ----------
+  // The car hides the app when driving starts. The app then calls pauseForApp: sound stops, the
+  // game freezes, and the run is saved in case Android closes the app before the player is back.
+  const SAVED_RUN = key('saved-run');
+  function pauseForApp() {
+    if (paused) return;
+    let run = null;
+    if (state === STATE.PLAY) run = { stageIdx, runTotal, distance, treats, bonus, speed, nextMilestone };
+    else if (state === STATE.OVER && won) run = { stageIdx: stageIdx + 1, runTotal: score(), treats };   // next level's start
+    if (run && isRunner()) localStorage.setItem(SAVED_RUN, JSON.stringify(run));
+    else localStorage.removeItem(SAVED_RUN);
+    paused = state === STATE.PLAY;
+    release();
+    if (audio) audio.suspend();
+  }
+  function resumeRun() {
+    paused = false;
+    localStorage.removeItem(SAVED_RUN);
+    unlockAudio();
+  }
+  // Reopened after being closed mid-run: put the run back, paused, with a clear path ahead.
+  function restoreRun() {
+    let run = null;
+    try { run = JSON.parse(localStorage.getItem(SAVED_RUN)); } catch (e) { /* unreadable: start fresh */ }
+    if (!run) return;
+    stageIdx = run.stageIdx;
+    runTotal = run.runTotal;
+    resetStage();
+    treats = run.treats;
+    if (run.distance) ({ distance, bonus, speed, nextMilestone } = run);
+    scroll = distance;
+    state = STATE.PLAY;
+    paused = true;
+  }
+  if (IN_APP) {
+    window.pauseForApp = pauseForApp;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseForApp(); });
+    restoreRun();
+  }
+
   function press() {
+    if (paused) { resumeRun(); return; }
     // While the leaderboard is checking a score, asking for initials, or showing the board,
     // a tap or key press must not start the next run.
     if (lbBusy || (LB && LB.isOpen)) return;
@@ -392,6 +440,7 @@
     e.preventDefault();
     const [px, py] = toWorld(e);
     if (LB && state !== STATE.PLAY && inside(px, py, lbButton())) { LB.show(mode); return; }   // Top 10 button
+    if (IN_APP && state !== STATE.PLAY && inside(px, py, lbButton())) { location.href = '../../index.html'; return; }
     if (inMute(px, py)) {
       muted = !muted;
       localStorage.setItem(key('muted'), muted ? '1' : '0');
@@ -1026,7 +1075,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#2b2233';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (view.portrait) {
+    if (view.portrait && !IN_APP) {   // (a car screen can't be turned)
       const d = view.dpr;
       ctx.font = `700 ${16 * d}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
@@ -1065,10 +1114,16 @@
 
     if (state === STATE.PLAY) drawHUD();
     if (state === STATE.PLAY && powerup) drawPowerMeter();
+    if (paused) {
+      panel(W / 2, 134, 260, 100);
+      text('Paused', W / 2, 118, 30, C.harnessDark);
+      text('Tap to keep going', W / 2, 154, 16, C.text);
+    }
     if (state === STATE.TITLE) drawTitle();
     if (state === STATE.OVER) drawOver();
     drawMute();
     if (LB && state !== STATE.PLAY) button(lbButton(), 'Top 10', false, 14);
+    if (IN_APP && state !== STATE.PLAY) button(lbButton(), 'Dogs', false, 14);   // the app has no leaderboard
     ctx.restore();
   }
 
@@ -1077,7 +1132,7 @@
   function frame(now) {
     const dt = Math.min(0.033, (now - last) / 1000); // cap so a hiccup can't teleport the dog
     last = now;
-    if (!window.__gamePaused) update(dt); // pause hook for testing
+    if (!window.__gamePaused && !paused) update(dt); // pause hook for testing
     draw();
     requestAnimationFrame(frame);
   }

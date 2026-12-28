@@ -57,6 +57,16 @@ New prize or obstacle drawings go in `engine/prizes.js` / `engine/obstacles.js`,
 
 Anyone can play. Signing in (Google or an emailed link) with an email on the shared `approved` list in DK's Firebase project lets a player see the global top 10 for each dog and speed (the "Top 10" button) and, after a run that makes the top 10, enter up to three letters. Scores live in Firestore at `dogDash/{dog}-{speed}/scores`. `firestore.rules` here is the complete rules file for all of DK's games (Firebase console > Firestore > Rules: paste the whole file and Publish).
 
+## Android app (for Android Auto)
+
+`android/` wraps the same web game in a small Android app, so it can appear on a car's screen. Android Auto only runs games while the car is parked, and needs Android 15 or newer on the phone.
+
+- `AndroidManifest.xml` marks the app as a game for cars (`appCategory="game"` and `CAR_LAUNCHER`).
+- `src/.../MainActivity.java` shows the game full screen from files packed in the app, so it plays offline.
+- `build.sh` builds `dist/dog-dash.apk`; the setup and signing notes are at the top of that file. The signing keystore is not in this repo.
+
+In the app only (`IN_APP` in `engine/game.js`): being interrupted silences and pauses the run and saves it for next time, very wide screens are filled, and a Dogs button replaces Top 10, because Google sign-in isn't allowed inside an app's web view.
+
 ## Controls
 
 - Tap a speed (Beginner or Expert) to start.
