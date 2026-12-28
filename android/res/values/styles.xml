@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/letterbox</item>
+    </style>
+    <!-- Same as the page background in engine/style.css. -->
+    <color name="letterbox">#2b2233</color>
+</resources>

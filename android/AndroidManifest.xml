@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.dkrcatovich.dogdash">
+
+    <!-- Android Auto runs games on phones with Android 15 (API 35) or newer; the app itself also
+         works on older phones. The version numbers are set in build.sh. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- appCategory="game" plus CAR_LAUNCHER below are what make it appear on the car screen.
+         Never add "distractionOptimized": without it, the car blocks the game while driving. -->
+    <application
+        android:appCategory="game"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Dog Dash"
+        android:resizeableActivity="true"
+        android:theme="@style/GameTheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|touchscreen|colorMode|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.CAR_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
